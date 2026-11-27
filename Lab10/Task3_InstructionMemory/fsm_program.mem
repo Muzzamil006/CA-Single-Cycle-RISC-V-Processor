@@ -1,0 +1,40 @@
+// Lab 10 instruction memory image: 4 bytes per line, little-endian (byte 0 first)
+// byte-addressed, 256 bytes; unused locations stay 00
+13 01 00 20 // 000  20000113  start: addi x2,x0,512
+13 09 00 20 // 004  20000913  addi x18,x0,512
+93 09 00 30 // 008  30000993  addi x19,x0,768
+23 20 09 00 // 012  00092023  sw x0,0(x18)
+83 a2 09 00 // 016  0009a283  wait_input: lw x5,0(x19)
+e3 8e 02 fe // 020  fe028ee3  beq x5,x0,wait_input
+13 85 02 00 // 024  00028513  addi x10,x5,0
+93 00 40 02 // 028  02400093  addi x1,x0,36
+63 04 00 00 // 032  00000463  beq x0,x0,countdown
+e3 06 00 fe // 036  fe0006e3  ret_main: beq x0,x0,wait_input
+13 01 01 ff // 040  ff010113  countdown: addi x2,x2,-16
+23 26 11 00 // 044  00112623  sw x1,12(x2)
+23 24 81 00 // 048  00812423  sw x8,8(x2)
+23 22 91 00 // 052  00912223  sw x9,4(x2)
+13 04 05 00 // 056  00050413  addi x8,x10,0
+93 04 00 20 // 060  20000493  addi x9,x0,512
+23 a0 84 00 // 064  0084a023  count_loop: sw x8,0(x9)
+93 00 c0 04 // 068  04c00093  addi x1,x0,76
+63 06 00 02 // 072  02000663  beq x0,x0,delay
+63 06 04 00 // 076  00040663  ret_delay: beq x8,x0,count_done
+13 04 f4 ff // 080  fff40413  addi x8,x8,-1
+e3 06 00 fe // 084  fe0006e3  beq x0,x0,count_loop
+83 24 41 00 // 088  00412483  count_done: lw x9,4(x2)
+03 24 81 00 // 092  00812403  lw x8,8(x2)
+83 20 c1 00 // 096  00c12083  lw x1,12(x2)
+13 01 01 01 // 100  01010113  addi x2,x2,16
+93 02 40 02 // 104  02400293  addi x5,x0,36
+e3 8c 50 fa // 108  fa508ce3  beq x1,x5,ret_main
+e3 08 00 f8 // 112  f80008e3  beq x0,x0,start
+93 02 d0 32 // 116  32d00293  delay: addi x5,x0,813
+13 03 c0 00 // 120  00c00313  addi x6,x0,12
+b3 92 62 00 // 124  006292b3  sll x5,x5,x6
+93 82 f2 ff // 128  fff28293  delay_loop: addi x5,x5,-1
+63 84 02 00 // 132  00028463  beq x5,x0,delay_done
+e3 0c 00 fe // 136  fe000ce3  beq x0,x0,delay_loop
+13 03 c0 04 // 140  04c00313  delay_done: addi x6,x0,76
+e3 8e 60 fa // 144  fa608ee3  beq x1,x6,ret_delay
+e3 06 00 f6 // 148  f60006e3  beq x0,x0,start
